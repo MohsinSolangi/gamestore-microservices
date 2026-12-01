@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: auth-service
+              uri: lb://AUTHSERVICE
+              predicates:
+                - Path=/api/auth/**
+
+            - id: product-service
+              uri: lb://PRODUCTSERVICE
+              predicates:
+                   - Path=/api/product/**, /api/products/**
+
+            - id: order-service
+              uri: lb://ORDERSERVICE
+              predicates:
+                - Path=/api/orders/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone=http://localhost:8761/eureka/:
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway, health, info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.client: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.security.authorization: TRACE
+    org.springframework.security.web.access: TRACE
+
+jwt:
+  secret: ${JWT_SECRET:TmV3U2VjcmV0S2V5Rm9ySldUU2lnbmluZ1B1cnBvc2VzMTIzNDU2Nzg=}
